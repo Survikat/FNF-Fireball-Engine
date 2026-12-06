@@ -1,54 +1,54 @@
 {
   "dependencies": [
-    {
-      "name": "flixel",
-      "type": "haxelib",
-      "version": "6.2.1"
-    },
-    {
-      "name": "formatter",
-      "type": "haxelib",
-      "version": "1.18.0"
-    },
-    {
-      "name": "hxcpp",
-      "type": "haxelib",
-      "version": "4.3.2"
-    },
-    {
-      "name": "lime",
-      "type": "haxelib",
-      "version": "8.3.2"
-    },
-    {
-      "name": "openfl",
-      "type": "haxelib",
-      "version": "9.5.2"
-    },
-    {
-      "name": "hxvlc",
-      "type": "haxelib",
-      "version": "2.3.2"
-    },
-    {
-      "name": "flixel-addons",
-      "type": "haxelib",
-      "version": "4.0.2"
-    },
-    {
-      "name": "flixel-ui",
-      "type": "haxelib",
-      "version": "2.6.5"
-    },
-    {
-      "name": "flixel-animate",
-      "type": "haxelib",
-      "version": "1.5.0"
-    },
-    {
-      "name": "hxdiscord_rpc",
-      "type": "haxelib",
-      "version": "1.3.0"
-    }
+	{
+	  "name": "flixel",
+	  "type": "haxelib",
+	  "version": "6.2.1"
+	},
+	{
+	  "name": "formatter",
+	  "type": "haxelib",
+	  "version": "1.18.0"
+	},
+	{
+	  "name": "hxcpp",
+	  "type": "haxelib",
+	  "version": "4.3.2"
+	},
+	{
+	  "name": "lime",
+	  "type": "haxelib",
+	  "version": "8.3.2"
+	},
+	{
+	  "name": "openfl",
+	  "type": "haxelib",
+	  "version": "9.5.2"
+	},
+	{
+	  "name": "hxvlc",
+	  "type": "haxelib",
+	  "version": "2.3.2"
+	},
+	{
+	  "name": "flixel-addons",
+	  "type": "haxelib",
+	  "version": "4.0.2"
+	},
+	{
+	  "name": "flixel-ui",
+	  "type": "haxelib",
+	  "version": "2.6.5"
+	},
+	{
+	  "name": "flixel-animate",
+	  "type": "haxelib",
+	  "version": "1.5.0"
+	},
+	{
+	  "name": "hxdiscord_rpc",
+	  "type": "haxelib",
+	  "version": "1.3.0"
+	}
   ]
 }

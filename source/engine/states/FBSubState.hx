@@ -5,11 +5,11 @@ import engine.input.InputSource;
 import flixel.addons.ui.FlxUISubState;
 
 class FBSubstate extends FlxUISubState {
-    public var controls:InputSource;
+	public var controls:InputSource;
 
-    override public function new() {
-        this.controls = InputHandler.inputMethod;
+	override public function new() {
+		this.controls = InputHandler.inputMethod;
 
-        super();
-    }
+		super();
+	}
 }

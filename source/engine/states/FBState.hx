@@ -14,44 +14,44 @@ import flixel.math.FlxRect;
 import flixel.util.FlxColor;
 
 class FBState extends FlxUIState {
-    public var paused:Bool = false;
-    public var controls:InputSource;
+	public var paused:Bool = false;
+	public var controls:InputSource;
 
-    override public function new() {
-        if (FlxTransitionableState.defaultTransIn == null || FlxTransitionableState.defaultTransOut == null) {
-            final diamond:FlxGraphic = FlxGraphic.fromClass(GraphicTransTileDiamond);
-            diamond.persist = true;
+	override public function new() {
+		if (FlxTransitionableState.defaultTransIn == null || FlxTransitionableState.defaultTransOut == null) {
+			final diamond:FlxGraphic = FlxGraphic.fromClass(GraphicTransTileDiamond);
+			diamond.persist = true;
 
-            final tileData:TransitionTileData = {
-                asset: diamond,
-                width: 32,
-                height: 32
-            }
+			final tileData:TransitionTileData = {
+				asset: diamond,
+				width: 32,
+				height: 32
+			}
 
-            final rect:FlxRect = new FlxRect(-FlxG.width, -FlxG.height, FlxG.width * 2, FlxG.height * 2);
+			final rect:FlxRect = new FlxRect(-FlxG.width, -FlxG.height, FlxG.width * 2, FlxG.height * 2);
 
-            FlxTransitionableState.defaultTransIn = new TransitionData(FADE, FlxColor.BLACK, 0.4, new FlxPoint(0, -1), tileData, rect);
-            FlxTransitionableState.defaultTransOut = new TransitionData(FADE, FlxColor.BLACK, 0.4, new FlxPoint(0, 1), tileData, rect);
-        }
+			FlxTransitionableState.defaultTransIn = new TransitionData(FADE, FlxColor.BLACK, 0.4, new FlxPoint(0, -1), tileData, rect);
+			FlxTransitionableState.defaultTransOut = new TransitionData(FADE, FlxColor.BLACK, 0.4, new FlxPoint(0, 1), tileData, rect);
+		}
 
-        transIn = FlxTransitionableState.defaultTransIn;
-        transOut = FlxTransitionableState.defaultTransOut;
+		transIn = FlxTransitionableState.defaultTransIn;
+		transOut = FlxTransitionableState.defaultTransOut;
 
-        this.controls = InputHandler.inputMethod;
+		this.controls = InputHandler.inputMethod;
 
-        super();
+		super();
 
-        persistentUpdate = true;
-    }
+		persistentUpdate = true;
+	}
 
-    override public function update(elapsed:Float):Void {
-        if (paused) {
-            pausedUpdate(elapsed);
-            return;
-        }
+	override public function update(elapsed:Float):Void {
+		if (paused) {
+			pausedUpdate(elapsed);
+			return;
+		}
 
-        super.update(elapsed);
-    }
+		super.update(elapsed);
+	}
 
-    public function pausedUpdate(elapsed:Float):Void {}
+	public function pausedUpdate(elapsed:Float):Void {}
 }

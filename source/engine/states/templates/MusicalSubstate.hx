@@ -5,21 +5,21 @@ import engine.music.SongManager;
 class MusicalSubstate extends FBSubstate {
 	public var song:SongManager;
 
-    public function new (?song:SongManager = null) {
-        this.song = song;
+	public function new (?song:SongManager = null) {
+		this.song = song;
 
-        super();
-    }
+		super();
+	}
 
 	override public function create():Void {
 		super.create();
-        
-        if (song == null) {
-            song = new SongManager();
-            song.onBar.add(barHit);
-            song.onBeat.add(beatHit);
-            song.onStep.add(stepHit);
-        }
+		
+		if (song == null) {
+			song = new SongManager();
+			song.onBar.add(barHit);
+			song.onBeat.add(beatHit);
+			song.onStep.add(stepHit);
+		}
 
 		add(song);
 	}

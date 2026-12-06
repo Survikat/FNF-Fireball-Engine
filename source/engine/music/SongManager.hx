@@ -264,22 +264,22 @@ final class SongManager extends FlxBasic {
                     _internalTime = _tracks.sounds[0].time;
                 }
             }
+
+            // Updates the current timing point, then sets the last timing point to the current index.
+            _lastTimingIndex = updateTimingPoint(_lastTimingIndex);
+
+            _bpm = _currentTimingPoint.bpm;
+            _timeSignature = _currentTimingPoint.timeSignature;
+
+            _beatDuration = _currentTimingPoint.beatDuration;
+            _barDuration = _currentTimingPoint.barDuration;
+
+            final sectionTime:Float = time - _currentTimingPoint.startTime;
+
+            _curBeat.value = Math.floor(_currentTimingPoint.prevBeats + (sectionTime / _beatDuration));
+            _curStep.value = Math.floor((_currentTimingPoint.prevBeats * 4) + (sectionTime / (_beatDuration / 4)));
+            _curBar.value = Math.floor(_currentTimingPoint.prevBars + (sectionTime / _barDuration));
         }
-
-        // Updates the current timing point, then sets the last timing point to the current index.
-        _lastTimingIndex = updateTimingPoint(_lastTimingIndex);
-
-        _bpm = _currentTimingPoint.bpm;
-        _timeSignature = _currentTimingPoint.timeSignature;
-
-        _beatDuration = _currentTimingPoint.beatDuration;
-        _barDuration = _currentTimingPoint.barDuration;
-
-        final sectionTime:Float = time - _currentTimingPoint.startTime;
-
-        _curBeat.value = Math.floor(_currentTimingPoint.prevBeats + (sectionTime / _beatDuration));
-        _curStep.value = Math.floor((_currentTimingPoint.prevBeats * 4) + (sectionTime / (_beatDuration / 4)));
-        _curBar.value = Math.floor(_currentTimingPoint.prevBars + (sectionTime / _barDuration));
 
         FlxG.watch.addQuick("curBar", curBar);
         FlxG.watch.addQuick("curBeat", curBeat);

@@ -6,8 +6,8 @@ import hxdiscord_rpc.Discord;
 import hxdiscord_rpc.Types;
 
 final class DiscordAPI {
-    public static function Init(appID:String):Void {
-        final handlers:DiscordEventHandlers = new DiscordEventHandlers();
+	public static function Init(appID:String):Void {
+		final handlers:DiscordEventHandlers = new DiscordEventHandlers();
 
 		handlers.ready = cpp.Function.fromStaticFunction(onReady);
 		handlers.disconnected = cpp.Function.fromStaticFunction(onDisconnected);
@@ -19,9 +19,9 @@ final class DiscordAPI {
 		updateTimer.run = () -> {
 			Discord.RunCallbacks();
 		}
-    }
+	}
 
-    private static function onReady(request:cpp.RawConstPointer<DiscordUser>):Void
+	private static function onReady(request:cpp.RawConstPointer<DiscordUser>):Void
 	{
 		final username:String = request[0].username;
 		trace('Connected to user @${username}.');
@@ -39,16 +39,16 @@ final class DiscordAPI {
 		trace('Discord RPC Error ($errorCode:$message).');
 	}
 
-    public static function setPresence(state:String, details:String, largeImageKey:String, ?smallImageKey:String = ""):Void {
+	public static function setPresence(state:String, details:String, largeImageKey:String, ?smallImageKey:String = ""):Void {
 		final presence = new DiscordRichPresence();
-        presence.type = DiscordActivityType_Playing;
+		presence.type = DiscordActivityType_Playing;
 
-        presence.state = state;
-        presence.details = details;
-        presence.largeImageKey = largeImageKey;
-        presence.smallImageKey = smallImageKey;
+		presence.state = state;
+		presence.details = details;
+		presence.largeImageKey = largeImageKey;
+		presence.smallImageKey = smallImageKey;
 
-        Discord.UpdatePresence(cpp.RawConstPointer.addressOf(presence));
-    }
+		Discord.UpdatePresence(cpp.RawConstPointer.addressOf(presence));
+	}
 }
 #end

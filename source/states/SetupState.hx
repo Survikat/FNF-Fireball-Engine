@@ -24,10 +24,10 @@ final class SetupState extends FBState {
 
 	private var _dialog:FileDialog;
 
-    override public function create() {
+	override public function create() {
 		super.create();
 
-        this.camera.bgColor = FlxColor.GRAY;
+		this.camera.bgColor = FlxColor.GRAY;
 
 		_dialog = new FileDialog();
 

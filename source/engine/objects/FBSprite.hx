@@ -10,36 +10,36 @@ import flixel.math.FlxMatrix;
 import flixel.math.FlxPoint;
 
 class FBSprite extends FlxAnimate {
-    public var animationOffsets:Map<String, FlxPoint>;
+	public var animationOffsets:Map<String, FlxPoint>;
 
-    private var _animOffset:FlxPoint = new FlxPoint();
+	private var _animOffset:FlxPoint = new FlxPoint();
 
-    override public function new(?x:Float = 0, ?y:Float = 0, ?graphic:FlxGraphic, ?settings:FlxAnimateSettings) {
-        animationOffsets = new Map();
+	override public function new(?x:Float = 0, ?y:Float = 0, ?graphic:FlxGraphic, ?settings:FlxAnimateSettings) {
+		animationOffsets = new Map();
 
-        super(x, y, graphic, settings);
-    }
+		super(x, y, graphic, settings);
+	}
 
-    public function scaleSprite(width:Float = 0, height:Float = 0):Void {
-        setGraphicSize(width, height);
-        updateHitbox();
-    }
+	public function scaleSprite(width:Float = 0, height:Float = 0):Void {
+		setGraphicSize(width, height);
+		updateHitbox();
+	}
 
-    public function playAnim(name:String, ?force:Bool = false, ?reversed:Bool = false, ?frame:Int = 0):Void {
-        anim.play(name, force, reversed, frame);
+	public function playAnim(name:String, ?force:Bool = false, ?reversed:Bool = false, ?frame:Int = 0):Void {
+		anim.play(name, force, reversed, frame);
 
-        var currentOffset:FlxPoint = new FlxPoint(0, 0);
-        if (animationOffsets.exists(name)) {
-            currentOffset = animationOffsets.get(name);
-        }
+		var currentOffset:FlxPoint = new FlxPoint(0, 0);
+		if (animationOffsets.exists(name)) {
+			currentOffset = animationOffsets.get(name);
+		}
 
-        _animOffset = currentOffset;
-    }
+		_animOffset = currentOffset;
+	}
 
-    // Pretty much copied directly from the base FlxAnimate class.
-    // I wasted an hour debugging this because I accidentally set the offsets wrong and they were applying to the wrong animations.
-    // This library makes me want to tear my skin off.
-    override function prepareDrawMatrix(matrix:FlxMatrix, camera:FlxCamera):Void
+	// Pretty much copied directly from the base FlxAnimate class.
+	// I wasted an hour debugging this because I accidentally set the offsets wrong and they were applying to the wrong animations.
+	// This library makes me want to tear my skin off.
+	override function prepareDrawMatrix(matrix:FlxMatrix, camera:FlxCamera):Void
 	{
 		final doStageMatrix:Bool = (isAnimate && applyStageMatrix);
 

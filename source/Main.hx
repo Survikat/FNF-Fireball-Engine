@@ -18,11 +18,11 @@ import sys.FileSystem;
 
 class Main extends Sprite
 {
-    /* GAME DATA */
-    private static var _startWidth:Int = 0;
-    private static var _startHeight:Int = 0;
+	/* GAME DATA */
+	private static var _startWidth:Int = 0;
+	private static var _startHeight:Int = 0;
 	private static var _startFramerate:Int = 60;
-    private static var _startFullscreen:Bool = false;
+	private static var _startFullscreen:Bool = false;
 
 	/* ENGINE META */
 	public static final engineName:String = "Fireball Engine";
@@ -30,10 +30,10 @@ class Main extends Sprite
 	public static final version:String = "0.1.0";
 	public static final resourceVersion:Int = 0; // Version of current asset mappings.
 
-    public static final discordAppID:String = "1542526698166165654";
+	public static final discordAppID:String = "1542526698166165654";
 
-    /* IDK WHAT TO NAME THIS IT JUST FEELS WEIRD NOT BEING HERE */
-    public var _game:FlxGame;
+	/* IDK WHAT TO NAME THIS IT JUST FEELS WEIRD NOT BEING HERE */
+	public var _game:FlxGame;
 
 	public function new()
 	{
@@ -41,9 +41,9 @@ class Main extends Sprite
 
 		// Logger.init();
 
-        #if !desktop
-        calculateGameSize();
-        #end
+		#if !desktop
+		calculateGameSize();
+		#end
 
 		#if desktop
 		try {
@@ -60,9 +60,9 @@ class Main extends Sprite
 							trace('$fArg is an invalid argument!');
 						case 'fps':
 							_startFramerate = Std.int(Math.min(1000, Math.max(30, Std.parseInt(args[i + 1]))));
-                        case 'fullscreen':
-                            calculateGameSize();
-                            _startFullscreen = true;
+						case 'fullscreen':
+							calculateGameSize();
+							_startFullscreen = true;
 					}
 				}
 			}
@@ -72,34 +72,34 @@ class Main extends Sprite
 		#end
 
 		final _game = new FlxGame(_startWidth, _startHeight, InitState, _startFramerate, _startFramerate, true, _startFullscreen);
-        addChild(_game);
+		addChild(_game);
 
-        Save.bind("saveData", "Survikat/fireballEngine");
-        FlxG.autoPause = false;
+		Save.bind("saveData", "Survikat/fireballEngine");
+		FlxG.autoPause = false;
 
-        GameManager.game = _game;
+		GameManager.game = _game;
 
-        #if desktop
+		#if desktop
 		api.DiscordAPI.Init(Main.discordAppID);
 		#end
 	}
 
-    private function calculateGameSize():Void {
-        final aspectWidth:Int = Math.floor(Capabilities.screenResolutionX / 120);
-        final aspectHeight:Int = Math.floor(Capabilities.screenResolutionY / 120);
-        final aspectRatio:Float = aspectWidth / aspectHeight;
+	private function calculateGameSize():Void {
+		final aspectWidth:Int = Math.floor(Capabilities.screenResolutionX / 120);
+		final aspectHeight:Int = Math.floor(Capabilities.screenResolutionY / 120);
+		final aspectRatio:Float = aspectWidth / aspectHeight;
 
-        _startHeight = 720;
-        _startWidth = Math.floor(720 * aspectRatio);
-    }
+		_startHeight = 720;
+		_startWidth = Math.floor(720 * aspectRatio);
+	}
 }
 
 final class InitState extends FlxState {
 	override public function create():Void {
-        if (FileSystem.isDirectory("resources") && Save.getInt("resourceVersion") == Main.resourceVersion) {
-            FlxG.switchState(() -> new PlayState());
-        } else {
-            FlxG.switchState(() -> new SetupState());
-        }
+		if (FileSystem.isDirectory("resources") && Save.getInt("resourceVersion") == Main.resourceVersion) {
+			FlxG.switchState(() -> new PlayState());
+		} else {
+			FlxG.switchState(() -> new SetupState());
+		}
 	}
 }
