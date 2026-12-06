@@ -1,6 +1,7 @@
 package api;
 
 #if desktop
+import haxe.Log;
 import haxe.Timer;
 import hxdiscord_rpc.Discord;
 import hxdiscord_rpc.Types;
@@ -24,19 +25,19 @@ final class DiscordAPI {
 	private static function onReady(request:cpp.RawConstPointer<DiscordUser>):Void
 	{
 		final username:String = request[0].username;
-		trace('Connected to user @${username}.');
+		Log.trace('Connected to user @${username}.');
 
 		setPresence("", "", "icon");
 	}
 
 	private static function onDisconnected(errorCode:Int, message:cpp.ConstCharStar):Void
 	{
-		trace('Discord RPC Disconnected ($errorCode:$message).');
+		Log.trace('Discord RPC Disconnected ($errorCode:$message).');
 	}
 
 	private static function onError(errorCode:Int, message:cpp.ConstCharStar):Void
 	{
-		trace('Discord RPC Error ($errorCode:$message).');
+		Log.trace('Discord RPC Error ($errorCode:$message).');
 	}
 
 	public static function setPresence(state:String, details:String, largeImageKey:String, ?smallImageKey:String = ""):Void {
