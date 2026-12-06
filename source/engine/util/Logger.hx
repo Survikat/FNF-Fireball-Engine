@@ -1,95 +1,88 @@
 package engine.util;
 
-// I plan on redoing this later.
-
-/*import flixel.FlxG;
-import haxe.Log;
-import haxe.Timer;
+import engine.util.Worker;
 import lime.system.System;
 import sys.FileSystem;
 import sys.io.File;
+import sys.io.FileOutput;
 
 using StringTools;
 
 #if (target.threaded)
-import sys.thread.Thread;
+import sys.thread.Deque;
+import sys.thread.Mutex;
 #end
 
 final class Logger {
-	private static var _path:String;
-	private static var _changes:Array<String> = [];
+#if (target.threaded)
+    private static var _worker:Worker;
+    private static var _queued:Deque<String>;
+#end
 
-	public static function init():Void {
-		#if (target.threaded && desktop)
-		FileSystem.createDirectory("logs");
-		final date:Date = Date.now();
+    private static var _logFile:FileOutput;
 
-		final dateStr:String = '${date.getDay()}-${date.getMonth()}-${date.getFullYear()}';
-		final timeStr:String = '${date.getHours()}${date.getMinutes()}${date.getSeconds()}';
+    @:allow(Main)
+    private static function init():Void {
+        if (!FileSystem.exists("logs")) {
+            FileSystem.createDirectory("logs");
+        }
 
-		final filePrefix:String = '${dateStr}_${timeStr}';
+        final date:String = DateTools.format(Date.now(), "%Y-%m-%d.%H-%M-%S");
+        var pref:String = 'logs/fireball.${date}';
+        
+        {
+            var suffix:Int = 0;
+            var fmt = (i:Int) -> '${pref}${i == 0 ? "" : '_${i}'}';
+            while (FileSystem.exists('${fmt(suffix)}.log')) {
+                ++suffix;
+            }
+            pref = fmt(suffix);
+        }
 
-		var fileName:String = '$filePrefix.txt';
+        _logFile = File.write('${pref}.log', false);
+        _logFile.writeString('[!] ${Main.engineName} v${Main.version} for ${System.platformName} ${System.platformVersion}\n\n');
+        _logFile.flush();
 
-		// Doubt this would ever occur.
-		while (FileSystem.exists('logs/$fileName')) {
-			fileName = '$filePrefix-${FlxG.random.int()}.txt';
-		}
+#if (target.threaded)
+        _queued = new Deque<String>();
+        _worker = new Worker({
+            callback: read,
+            delaySeconds: (1 / 60)
+        });
+#end
+    }
 
-		_path = 'logs/$fileName';
-		File.saveContent(_path, '${Main.engineName} v${Main.version} - ${System.platformName} (${System.platformVersion}) - ${date.toString()}\n\n');
+    @:allow(Main)
+    private static function shutdown() {
+        _worker.running = false;
+        _logFile.close();
+    }
 
-		Thread.createWithEventLoop(() -> {
-			var content:String = null;
+    public static function log(msg:String):Void {
+#if (target.threaded)
+        _queued.add(msg);
+#else
+        _logFile.writeString(msg + "\n");
+        _logFile.flush();
+#end
+#if (debug)
+        trace(msg);
+#end
+    }
 
-			var saveTimer:Timer = new Timer(250);
-			saveTimer.run = () -> {
-				if (_changes.length > 0) {
-					var changes:Array<String> = _changes.copy();
+#if (target.threaded)
+    private static function read(_:Mutex):Void {
+        while (true) {
+            final msg = _queued.pop(true);
 
-					if (FileSystem.exists(_path)) {
-						try {
-							content = File.getContent(_path);
-						} catch (e:Dynamic) {
-							Sys.println('Failed to get previous log! ($e).');
-						}
-					} else {
-						content = "Failed to get previous log, previous content does not exist.\n\n";
-					}
+            if (msg == null) {
+                break;
+            }
 
-					for (change in changes) {
-						content += change;
-						_changes.remove(change);
-					}
+            _logFile.writeString(msg + "\n");
+        }
 
-					try { File.saveContent(_path, content); } catch(e:Dynamic) { Sys.println('Failed to save log ($e).'); }
-
-					content = null;
-					changes = null;
-				}
-			}
-		});
-		#end
-
-		Log.trace = log;
-	}
-
-	private static function log(v:Dynamic, ?infos:Null<haxe.PosInfos>):Void {
-		final log:String = File.getContent(_path);
-		if (log == null)
-			return;
-
-		final output:String = '${infos.fileName}:${infos.lineNumber}: $v\n';
-
-		#if (!target.threaded && desktop)
-		final oldContent:String = File.getContent(_path);
-		File.saveContent(_path, oldContent + output);
-		#else
-		_changes.push(output);
-		#end
-
-		#if (debug || !target.threaded)
-		Sys.println(output.trim());
-		#end
-	}
-}*/
+        _logFile.flush();
+    }
+#end
+}

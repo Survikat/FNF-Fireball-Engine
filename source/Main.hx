@@ -3,10 +3,11 @@ package;
 import engine.GameManager;
 import engine.Resources;
 import engine.save.Save;
-// import engine.util.Logger;
+import engine.util.Logger;
 import flixel.FlxG;
 import flixel.FlxGame;
 import flixel.FlxState;
+import lime.app.Application;
 import lime.system.System;
 import lime.utils.Assets;
 import openfl.display.Sprite;
@@ -39,7 +40,7 @@ class Main extends Sprite
 	{
 		super();
 
-		// Logger.init();
+		Logger.init();
 
 		#if !desktop
 		calculateGameSize();
@@ -71,27 +72,14 @@ class Main extends Sprite
 		}
 		#end
 
-		final _game = new FlxGame(_startWidth, _startHeight, InitState, _startFramerate, _startFramerate, true, _startFullscreen);
-		addChild(_game);
-
-		Save.bind("saveData", "Survikat/fireballEngine");
-		FlxG.autoPause = false;
-
-		GameManager.game = _game;
-
-		#if desktop
-		api.DiscordAPI.Init(Main.discordAppID);
-		#end
+		addChild(new FlxGame(_startWidth, _startHeight, InitState, _startFramerate, _startFramerate, true));
+        Application.current.onExit.add(shutdown);
 	}
 
-	private function calculateGameSize():Void {
-		final aspectWidth:Int = Math.floor(Capabilities.screenResolutionX / 120);
-		final aspectHeight:Int = Math.floor(Capabilities.screenResolutionY / 120);
-		final aspectRatio:Float = aspectWidth / aspectHeight;
-
-		_startHeight = 720;
-		_startWidth = Math.floor(720 * aspectRatio);
-	}
+    private function shutdown(_:Int):Void {
+        Logger.log("Fireball Engine shutting down...");
+        Logger.shutdown();
+    }
 }
 
 final class InitState extends FlxState {
