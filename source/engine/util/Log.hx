@@ -58,6 +58,29 @@ final class Log {
 		haxe.Log.trace = function(_:Dynamic, ?_:Null<haxe.PosInfos>):Void {
 			throw new Exception("Use of `haxe.Log.trace` is forbidden. Use `engine.util.Log` instead.");
 		}
+
+		var flxLog:flixel.system.frontEnds.LogFrontEnd = flixel.FlxG.log;
+
+		@:privateAccess
+		flxLog._standardTraceFunction = function(_:Dynamic, ?_:haxe.PosInfos):Void {}
+
+		flxLog.styles.normal.onLog.add(function(data:Any, ?inf:haxe.PosInfos):Void {
+			if (data is String) {
+				info(Std.string(data), inf);
+			}
+		});
+
+		flxLog.styles.warning.onLog.add(function(data:Any, ?inf:haxe.PosInfos):Void {
+			if (data is String) {
+				warning(Std.string(data), inf);
+			}
+		});
+
+		flxLog.styles.error.onLog.add(function(data:Any, ?inf:haxe.PosInfos):Void {
+			if (data is String) {
+				error(Std.string(data), inf);
+			}
+		});
     }
 
 	@:allow(Main)
