@@ -1,6 +1,7 @@
 package engine.music;
 
 import engine.music.meta.SongMeta;
+import engine.util.Log;
 import engine.util.Reactive;
 import flixel.FlxBasic;
 import flixel.FlxG;
@@ -247,7 +248,7 @@ final class SongManager extends FlxBasic {
                 track.update(elapsed);
 
                 if (!finished && playing && Math.abs(track.time - mainTrack.time) >= 20) {
-                    // FlxG.log.warn('Track is off-sync! (${Math.abs(track.time - mainTrack.time)}ms)');
+                    // Log.warning('Track is off-sync! (${Math.abs(track.time - mainTrack.time)}ms)');
                     track.time = mainTrack.time;
                 }
             }
@@ -260,7 +261,7 @@ final class SongManager extends FlxBasic {
 
             if (!finished && playing && _tracks.sounds != null && _tracks.sounds[0] != null) {
                 if (Math.abs(_tracks.sounds[0].time - _internalTime) >= 20) {
-                    // FlxG.log.warn('Internal time is ${_internalTime}, but should be ${_tracks.sounds[0].time}. Offset by ${Math.abs(_tracks.sounds[0].time - _internalTime)}ms.');
+                    // Log.warning('Internal time is ${_internalTime}, but should be ${_tracks.sounds[0].time}. Offset by ${Math.abs(_tracks.sounds[0].time - _internalTime)}ms.');
                     _internalTime = _tracks.sounds[0].time;
                 }
             }
@@ -364,7 +365,7 @@ final class SongManager extends FlxBasic {
 
     private function set_time(value:Float):Float {
         if (_tracks == null || _tracks.sounds[0] == null) {
-            FlxG.log.error("Track is null!");
+            Log.error("Track is null!");
             return 0;
         }
 
@@ -403,7 +404,7 @@ final class SongManager extends FlxBasic {
 
     function set_looped(value:Bool):Bool {
         if (_tracks == null || _tracks.sounds == null || _tracks.sounds[0] == null) {
-            FlxG.log.error("Track is null!");
+            Log.error("Track is null!");
             return false;
         }
 
@@ -412,7 +413,7 @@ final class SongManager extends FlxBasic {
 
 	function get_looped():Bool {
         if (_tracks == null || _tracks.sounds == null || _tracks.sounds[0] == null) {
-            FlxG.log.error("Track is null!");
+            Log.error("Track is null!");
             return false;
         }
 
@@ -433,7 +434,7 @@ final class SongManager extends FlxBasic {
 
     function set_pitch(value:Float):Float {
         if (_tracks == null || _tracks.sounds == null || _tracks.sounds[0] == null) {
-            FlxG.log.error("Track is null!");
+            Log.error("Track is null!");
             return 0;
         }
 
@@ -446,7 +447,7 @@ final class SongManager extends FlxBasic {
 
 	function get_pitch():Float {
         if (_tracks == null || _tracks.sounds == null || _tracks.sounds[0] == null) {
-            FlxG.log.error("Track is null!");
+            Log.error("Track is null!");
             return 0;
         }
 

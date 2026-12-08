@@ -1,6 +1,7 @@
 package engine.util;
 
 import engine.util.Worker;
+import haxe.Exception;
 import sys.FileSystem;
 import sys.io.File;
 import sys.io.FileOutput;
@@ -12,7 +13,7 @@ import sys.thread.Deque;
 import sys.thread.Mutex;
 #end
 
-final class LogManager {
+final class Log {
 	#if (target.threaded)
 	private static var _worker:Worker;
 	private static var _queue:Deque<String>;
@@ -54,7 +55,14 @@ final class LogManager {
 		});
 		#end
 
-		haxe.Log.trace = customTrace;
+		haxe.Log.trace = function(_:Dynamic, ?_:Null<haxe.PosInfos>):Void {
+			throw new Exception("Use of `haxe.Log.trace` is forbidden. Use `engine.util.Log` instead.");
+		}
+
+		@:privateAccess
+		flixel.FlxG.log._standardTraceFunction = function(_:Dynamic, ?_:Null<haxe.PosInfos>):Void {
+			throw new Exception("Use of `flixel.FlxG.log.*` is forbidden. Use `engine.util.Log` instead.");
+		}
     }
 
 	@:allow(Main)
@@ -68,15 +76,20 @@ final class LogManager {
 		#end
 	}
 
-	private static function customTrace(val:Dynamic, ?inf:Null<haxe.PosInfos>):Void {
-		final valStr:String = Std.string(val);
+	public static function info(str:String, ?inf:Null<haxe.PosInfos>):Void {
+		raw("INFO", str, inf);
+	}
 
-		if (valStr == null) {
-			return;
-		}
+	public static function warning(str:String, ?inf:Null<haxe.PosInfos>):Void {
+		raw("WARNING", str, inf);
+	}
 
-		final msg:String = fmt(valStr, inf);
+	public static function error(str:String, ?inf:Null<haxe.PosInfos>):Void {
+		raw("ERROR", str, inf);
+	}
 
+	private static function raw(lvl:String, str:String, inf:Null<haxe.PosInfos>):Void {
+		final msg:String = fmt(lvl, str, inf);
 		#if (target.threaded)
 		_queue.add(msg);
 		#else
@@ -125,13 +138,11 @@ final class LogManager {
 		}
 	}
 
-	private static function fmt(str:String, inf:Null<haxe.PosInfos>):String {
-		var out:String = '${DateTools.format(Date.now(), "%H:%M:%S")} | ';
+	private static function fmt(lvl:String, str:String, inf:Null<haxe.PosInfos>):String {
+		var out:String = '${DateTools.format(Date.now(), "%H:%M:%S")} | ${lvl} | ';
 
 		if (inf != null) {
 			out = out + '${inf.fileName}:${inf.lineNumber} | ';
-		} else {
-			out = out + '? | ';
 		}
 
 		out = out + '${str}\n';
