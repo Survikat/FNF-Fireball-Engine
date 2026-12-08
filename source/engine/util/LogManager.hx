@@ -13,14 +13,15 @@ import sys.thread.Deque;
 import sys.thread.Mutex;
 #end
 
-final class Logger {
+final class LogManager {
 #if (target.threaded)
     private static var _worker:Worker;
     private static var _queue:Deque<String>;
+    private static var _isShuttingDown:Bool;
+    private static var _mutex:Mutex;
 #end
 
     private static var _logFile:FileOutput;
-    private static var _originalHaxeLogTrace:(Dynamic, ?Null<haxe.PosInfos>) -> Void;
 
     @:allow(Main)
     private static function init():Void {
@@ -38,67 +39,88 @@ final class Logger {
         }
         
         pref = fmt(suffix);
-
         _logFile = File.write('${pref}.log', false);
-        _logFile.writeString('[!] ${Main.engineName} v${Main.version} for ${System.platformName} ${System.platformVersion}\n');
-        _logFile.flush();
 
 #if (target.threaded)
+        _mutex = new Mutex();
+        _isShuttingDown = false;
+
         _queue = new Deque<String>();
         _worker = new Worker({
             callback: read,
             delaySeconds: (1 / 60)
         });
 #end
-#if (debug)
-        _originalHaxeLogTrace = haxe.Log.trace;
-        haxe.Log.trace = modifiedTrace;
-#end
+        haxe.Log.trace = customTrace;
     }
 
     @:allow(Main)
     private static function shutdown() {
+#if (target.threaded)
+        _mutex.acquire();
+        _isShuttingDown = true;
+        _mutex.release();
+#else
         _logFile.close();
-        _worker.running = false;
-#if (debug)
-        haxe.Log.trace = _originalHaxeLogTrace;
 #end
     }
 
-    private static function log(msg:String):Void {
+    private static function customTrace(val:Dynamic, ?inf:Null<haxe.PosInfos>):Void {
+        final valStr:String = Std.string(val);
+
+        if (valStr == null) {
+            return;
+        }
+
+        final msg:String = fmt(valStr, inf);
+
 #if (target.threaded)
         _queue.add(msg);
 #else
         _logFile.writeString(msg);
         _logFile.flush();
+        
     #if (debug)
         Sys.print(msg);
     #end
 #end
     }
 
-#if (debug)
-    private static function modifiedTrace(v:Dynamic, ?infos:Null<haxe.PosInfos>):Void {
-        log(Std.string(v));
-    }
-#end
-
 #if (target.threaded)
-    private static function read(_:Mutex):Void {
-        while (true) {
-            final msg:Null<String> = _queue.pop(true);
+    private static function read():Void {
+        _mutex.acquire();
+        final shutdown:Bool = _isShuttingDown;
+        _mutex.release();
 
-            if (msg == null) {
-                break;
-            }
-
-            _logFile.writeString(msg);
-    #if (debug)
-            Sys.print(msg);
-    #end
+        if (shutdown) {
+            _logFile.close();
+            _worker.running = false;
         }
 
+        final msg:String = _queue.pop(true);
+
+        if (msg == null) {
+            return;
+        }
+
+        _logFile.writeString(msg);
         _logFile.flush();
+    #if (debug)
+        Sys.print(msg);
+    #end
     }
 #end
+
+    private static function fmt(str:String, inf:Null<haxe.PosInfos>):String {
+        var out:String = '${DateTools.format(Date.now(), "%H:%M:%S")} | ';
+
+        if (inf != null) {
+            out = out + '${inf.fileName}:${inf.lineNumber} | ';
+        } else {
+            out = out + '? | ';
+        }
+
+        out = out + '${str}\n';
+        return out;
+    }
 }

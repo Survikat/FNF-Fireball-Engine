@@ -3,11 +3,10 @@ package;
 import engine.GameManager;
 import engine.Resources;
 import engine.save.Save;
-import engine.util.Logger;
+import engine.util.LogManager;
 import flixel.FlxG;
 import flixel.FlxGame;
 import flixel.FlxState;
-import haxe.Log;
 import lime.app.Application;
 import lime.system.System;
 import lime.utils.Assets;
@@ -41,7 +40,8 @@ class Main extends Sprite
 	{
 		super();
 
-		Logger.init();
+		LogManager.init();
+        haxe.Log.trace('${engineName} v${version} for ${System.platformName} ${System.platformVersion}');
 
 		#if !desktop
 		calculateGameSize();
@@ -59,7 +59,7 @@ class Main extends Sprite
 
 					switch (fArg.toLowerCase()) {
 						default:
-							Log.trace('$fArg is an invalid argument!');
+							haxe.Log.trace('$fArg is an invalid argument!');
 						case 'fps':
 							_startFramerate = Std.int(Math.min(1000, Math.max(30, Std.parseInt(args[i + 1]))));
 						case 'fullscreen':
@@ -69,7 +69,7 @@ class Main extends Sprite
 				}
 			}
 		} catch (e:Dynamic) {
-			Log.trace('Failed to perform system arguments! ($e).');
+			haxe.Log.trace('Failed to perform system arguments! ($e).');
 		}
 		#end
 
@@ -78,8 +78,8 @@ class Main extends Sprite
 	}
 
     private function shutdown(_:Int):Void {
-        Log.trace("Fireball Engine shutting down...");
-        Logger.shutdown();
+        haxe.Log.trace("Fireball Engine shutting down...");
+        LogManager.shutdown();
     }
 }
 

@@ -5,7 +5,7 @@ import sys.thread.Mutex;
 import sys.thread.Thread;
 
 typedef WorkerArgs = {
-    var callback:(Mutex) -> Void;
+    var callback:() -> Void;
     var delaySeconds:Float;
 }
 
@@ -17,21 +17,20 @@ final class Worker {
     private var _mutex:Mutex;
     private var _thread:Thread;
 
-    private final _callback:(Mutex) -> Void;
+    private final _callback:() -> Void;
     private final _delaySeconds:Float;
 
     public function new(args:WorkerArgs) {
-        _mutex = new Mutex();
-        
         _callback = args.callback;
         _delaySeconds = args.delaySeconds;
-
+        
+        _mutex = new Mutex();
         running = true;
     }
 
     private function loop():Void {
         while (running) {
-            _callback(_mutex);
+            _callback();
             Sys.sleep(_delaySeconds);
         }
     }
@@ -44,11 +43,14 @@ final class Worker {
     }
 
     private function set_running(val:Bool):Bool {
+        _mutex.acquire();
+
         if (_running == val) {
-            return _running;
+            final out:Bool = _running;
+            _mutex.release();
+            return out;
         }
 
-        _mutex.acquire();
         final out:Bool = (_running = val);
         _mutex.release();
 
