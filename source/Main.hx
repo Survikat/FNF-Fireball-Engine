@@ -73,14 +73,34 @@ class Main extends Sprite
 		}
 		#end
 
-		addChild(new FlxGame(_startWidth, _startHeight, InitState, _startFramerate, _startFramerate, true));
-        Application.current.onExit.add(shutdown);
+		final _game = new FlxGame(_startWidth, _startHeight, InitState, _startFramerate, _startFramerate, true, _startFullscreen);
+		addChild(_game);
+		
+		Save.bind("saveData", "Survikat/fireballEngine");
+		FlxG.autoPause = false;
+		
+		GameManager.game = _game;
+		
+		#if desktop
+		api.DiscordAPI.Init(Main.discordAppID);
+		#end
+
+		Application.current.onExit.add(shutdown);
+	}
+	
+	private function shutdown(_:Int):Void {
+		haxe.Log.trace("Fireball Engine shutting down...");
+		LogManager.shutdown();
 	}
 
-    private function shutdown(_:Int):Void {
-        haxe.Log.trace("Fireball Engine shutting down...");
-        LogManager.shutdown();
-    }
+	private function calculateGameSize():Void {
+		final aspectWidth:Int = Math.floor(Capabilities.screenResolutionX / 120);
+		final aspectHeight:Int = Math.floor(Capabilities.screenResolutionY / 120);
+		final aspectRatio:Float = aspectWidth / aspectHeight;
+
+		_startHeight = 720;
+		_startWidth = Math.floor(720 * aspectRatio);
+	}
 }
 
 final class InitState extends FlxState {
