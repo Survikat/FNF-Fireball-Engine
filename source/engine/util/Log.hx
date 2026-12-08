@@ -58,11 +58,6 @@ final class Log {
 		haxe.Log.trace = function(_:Dynamic, ?_:Null<haxe.PosInfos>):Void {
 			throw new Exception("Use of `haxe.Log.trace` is forbidden. Use `engine.util.Log` instead.");
 		}
-
-		@:privateAccess
-		flixel.FlxG.log._standardTraceFunction = function(_:Dynamic, ?_:Null<haxe.PosInfos>):Void {
-			throw new Exception("Use of `flixel.FlxG.log.*` is forbidden. Use `engine.util.Log` instead.");
-		}
     }
 
 	@:allow(Main)
