@@ -2,23 +2,16 @@ package engine.util;
 
 import engine.util.Worker;
 import haxe.Exception;
+import sys.FileStat;
 import sys.FileSystem;
 import sys.io.File;
 import sys.io.FileOutput;
 
 using StringTools;
 
-#if (target.threaded)
-import sys.thread.Deque;
-import sys.thread.Mutex;
-#end
-
 final class Log {
 	#if (target.threaded)
 	private static var _worker:Worker;
-	private static var _queue:Deque<String>;
-	private static var _isShuttingDown:Bool;
-	private static var _mutex:Mutex;
 	#end
 
 	private static var _logFile:FileOutput;
@@ -45,38 +38,29 @@ final class Log {
 		prune(logPath);
 
 		#if (target.threaded)
-		_mutex = new Mutex();
-		_isShuttingDown = false;
-
-		_queue = new Deque<String>();
-		_worker = new Worker({
-			callback: read,
-			delaySeconds: (1 / 60)
-		});
+		_worker = new Worker();
 		#end
 
 		haxe.Log.trace = function(_:Dynamic, ?_:Null<haxe.PosInfos>):Void {
 			throw new Exception("Use of `haxe.Log.trace` is forbidden. Use `engine.util.Log` instead.");
 		}
 
-		var flxLog:flixel.system.frontEnds.LogFrontEnd = flixel.FlxG.log;
-
 		@:privateAccess
-		flxLog._standardTraceFunction = function(_:Dynamic, ?_:haxe.PosInfos):Void {}
+		flixel.FlxG.log._standardTraceFunction = function(_:Dynamic, ?_:haxe.PosInfos):Void {}
 
-		flxLog.styles.normal.onLog.add(function(data:Any, ?inf:haxe.PosInfos):Void {
+		flixel.FlxG.log.styles.normal.onLog.add(function(data:Any, ?inf:haxe.PosInfos):Void {
 			if (data is String) {
 				info(Std.string(data), inf);
 			}
 		});
 
-		flxLog.styles.warning.onLog.add(function(data:Any, ?inf:haxe.PosInfos):Void {
+		flixel.FlxG.log.styles.warning.onLog.add(function(data:Any, ?inf:haxe.PosInfos):Void {
 			if (data is String) {
 				warning(Std.string(data), inf);
 			}
 		});
 
-		flxLog.styles.error.onLog.add(function(data:Any, ?inf:haxe.PosInfos):Void {
+		flixel.FlxG.log.styles.error.onLog.add(function(data:Any, ?inf:haxe.PosInfos):Void {
 			if (data is String) {
 				error(Std.string(data), inf);
 			}
@@ -86,11 +70,12 @@ final class Log {
 	@:allow(Main)
 	private static function shutdown() {
 		#if (target.threaded)
-		_mutex.acquire();
-		_isShuttingDown = true;
-		_mutex.release();
+		_worker.add(() -> {
+			close();
+			_worker.running = false;
+		});
 		#else
-		_logFile.close();
+		close();
 		#end
 	}
 
@@ -109,38 +94,11 @@ final class Log {
 	private static function raw(lvl:String, str:String, inf:Null<haxe.PosInfos>):Void {
 		final msg:String = fmt(lvl, str, inf);
 		#if (target.threaded)
-		_queue.add(msg);
+		_worker.add(write.bind(msg));
 		#else
 		write(msg);
 		#end
 	}
-
-	#if (target.threaded)
-	private static function read():Void {
-		_mutex.acquire();
-		final shutdown:Bool = _isShuttingDown;
-		_mutex.release();
-
-		if (shutdown) {
-			try {
-				_logFile.close();
-			} catch (e:haxe.Exception) {
-				#if (debug)
-				Sys.print('Failed to close log file. What: ${e.message}\n');
-				#end
-			}
-			_worker.running = false;
-		}
-
-		final msg:String = _queue.pop(true);
-
-		if (msg == null) {
-			return;
-		}
-
-		write(msg);
-	}
-	#end
 
 	private static function write(str:String):Void {
 		#if (debug)
@@ -152,6 +110,16 @@ final class Log {
 		} catch (e:haxe.Exception) {
 			#if (debug)
 			Sys.print('Failed to write to log file. What: ${e.message}\n');
+			#end
+		}
+	}
+
+	private static function close():Void {
+		try {
+			_logFile.close();
+		} catch (e:haxe.Exception) {
+			#if (debug)
+			Sys.print('Failed to close log file. What: ${e.message}\n');
 			#end
 		}
 	}
@@ -176,7 +144,7 @@ final class Log {
 			}
 
 			final path:String = 'logs/${file}';
-			final stat = FileSystem.stat(path);
+			final stat:FileStat = FileSystem.stat(path);
 
 			logs.push({
 				path: path,

@@ -1,64 +1,42 @@
 package engine.util;
 
 #if (target.threaded)
-import sys.thread.Mutex;
+import sys.thread.Deque;
 import sys.thread.Thread;
 
-typedef WorkerArgs = {
-	var callback:() -> Void;
-	var delaySeconds:Float;
-}
-
+/**
+ * Blocking worker thread.
+ **/
 final class Worker {
-	public var running(get, set):Bool;
+	/**
+	 * Volatile state variable
+	 */
+	@:volatile
+	public var running:Bool;
 
-	private var _running:Bool;
-    
-	private var _mutex:Mutex;
 	private var _thread:Thread;
+	private var _deque:Deque<() -> Void>;
 
-	private final _callback:() -> Void;
-	private final _delaySeconds:Float;
-
-	public function new(args:WorkerArgs) {
-		_callback = args.callback;
-		_delaySeconds = args.delaySeconds;
-        
-		_mutex = new Mutex();
+	public function new() {
 		running = true;
+		_deque = new Deque();
+		_thread = Thread.create(loop);
+	}
+
+	/**
+	 * Add a task to be dispatched one time.
+	 * 
+	 * @param task Task to be dispatched.
+	 */
+	public function add(task:() -> Void) {
+		_deque.add(task);
 	}
 
 	private function loop():Void {
 		while (running) {
-			_callback();
-			Sys.sleep(_delaySeconds);
+			var task:Null<() -> Void> = _deque.pop(true);
+			task();
 		}
-	}
-
-    private function get_running():Bool {
-		_mutex.acquire();
-		final out:Bool = _running;
-		_mutex.release();
-		return out;
-	}
-
-	private function set_running(val:Bool):Bool {
-		_mutex.acquire();
-
-		if (_running == val) {
-			final out:Bool = _running;
-			_mutex.release();
-			return out;
-		}
-
-		final out:Bool = (_running = val);
-		_mutex.release();
-
-		if (val) {
-			_thread = Thread.create(loop);
-		}
-
-		return out;
 	}
 }
 #end
