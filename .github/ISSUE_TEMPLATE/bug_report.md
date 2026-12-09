@@ -25,8 +25,8 @@ A clear and concise description of what you expected to happen.
 If applicable, add screenshots to help explain your problem.
 
 **Desktop (please complete the following information):**
- - OS: [e.g. iOS]
- - Version [e.g. 22]
+ - OS: [e.g. Windows]
+ - Version [e.g. 11]
 
 **Logs**
 If possible, copy and paste snippet from the log file. Preferably everything from the last five minutes.
