@@ -1,7 +1,5 @@
 package engine.util;
 
-import flixel.FlxG;
-
 typedef ReactiveArgs<T> = {
 	var initialValue:T;
 	var callback:T -> Void;
@@ -15,7 +13,7 @@ final class Reactive<T> {
 
 	public function new(args:ReactiveArgs<T>) {
 		if (args.callback == null) {
-			FlxG.log.error("Expected callback, got null");
+			Log.error("Expected callback, got null");
 		}
 		_value = args.initialValue;
 		_callback = args.callback;

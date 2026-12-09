@@ -1,5 +1,6 @@
 package engine.save;
 
+import engine.util.Log;
 import flixel.FlxG;
 import flixel.util.FlxSave;
 import lime.system.System;
@@ -18,7 +19,7 @@ final class Save {
 				curReference = Reflect.field(curReference, opt);
 			}
 		} catch (e:Dynamic) {
-			FlxG.log.warn('Failed to obtain value of "$option" ($e).');
+			Log.warning('Failed to obtain value of "$option" ($e).');
 			return null;
 		}
 
@@ -36,7 +37,7 @@ final class Save {
 
 			Reflect.setField(curReference, iterators[iterators.length - 1], value);
 		} catch (e:Dynamic) {
-			FlxG.log.warn('Failed to set option $option as $value!');
+			Log.warning('Failed to set option $option as $value!');
 		}
 
 		flush();
