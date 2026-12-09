@@ -33,7 +33,7 @@ class Main extends Sprite
 
 	public static final discordAppID:String = "1542526698166165654";
 
-	/* IDK WHAT TO NAME THIS IT JUST FEELS WEIRD NOT BEING HERE */
+	/* MISC VARIABLES */
 	public var _game:FlxGame;
 
 	public function new()
@@ -76,9 +76,6 @@ class Main extends Sprite
 		final _game = new FlxGame(_startWidth, _startHeight, InitState, _startFramerate, _startFramerate, true, _startFullscreen);
 		addChild(_game);
 		
-		Save.bind("saveData", "Survikat/fireballEngine");
-		FlxG.autoPause = false;
-		
 		GameManager.game = _game;
 		
 		#if desktop
@@ -105,6 +102,8 @@ class Main extends Sprite
 
 final class InitState extends FlxState {
 	override public function create():Void {
+		FlxG.autoPause = false;
+
 		if (FileSystem.isDirectory("resources") && Save.getInt("resourceVersion") == Main.resourceVersion) {
 			FlxG.switchState(() -> new PlayState());
 		} else {

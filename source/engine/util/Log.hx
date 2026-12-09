@@ -41,29 +41,27 @@ final class Log {
 		_worker = new Worker();
 		#end
 
-		haxe.Log.trace = function(_:Dynamic, ?_:Null<haxe.PosInfos>):Void {
-			throw new Exception("Use of `haxe.Log.trace` is forbidden. Use `engine.util.Log` instead.");
+		haxe.Log.trace = function(val:Dynamic, ?infos:Null<haxe.PosInfos>):Void {
+			var str:String = Std.string(val);
+			raw("TRACE", str, infos);
 		}
 
 		@:privateAccess
 		flixel.FlxG.log._standardTraceFunction = function(_:Dynamic, ?_:haxe.PosInfos):Void {}
 
 		flixel.FlxG.log.styles.normal.onLog.add(function(data:Any, ?inf:haxe.PosInfos):Void {
-			if (data is String) {
-				info(Std.string(data), inf);
-			}
+			var output:String = Std.string(data);
+			info(output, inf);
 		});
 
 		flixel.FlxG.log.styles.warning.onLog.add(function(data:Any, ?inf:haxe.PosInfos):Void {
-			if (data is String) {
-				warning(Std.string(data), inf);
-			}
+			var output:String = Std.string(data);
+			warning(output, inf);
 		});
 
 		flixel.FlxG.log.styles.error.onLog.add(function(data:Any, ?inf:haxe.PosInfos):Void {
-			if (data is String) {
-				error(Std.string(data), inf);
-			}
+			var output:String = Std.string(data);
+			error(output, inf);
 		});
     }
 

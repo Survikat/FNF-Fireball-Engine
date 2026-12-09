@@ -3,6 +3,7 @@ package states;
 import engine.Resources;
 import engine.save.Save;
 import engine.states.FBState;
+import engine.util.Worker;
 import flixel.FlxG;
 import flixel.FlxState;
 import flixel.text.FlxText;
@@ -24,7 +25,18 @@ final class SetupState extends FBState {
 
 	private var _dialog:FileDialog;
 
+	#if (target.threaded)
+	private var _worker:Worker;
+
+	private var _resourceTransferBusy:Bool = false;
+	private var _finishedResourceTransfer:Bool = false;
+	#end
+
 	override public function create() {
+		#if (target.threaded)
+		_worker = new Worker();
+		#end
+
 		super.create();
 
 		this.camera.bgColor = FlxColor.GRAY;
@@ -36,12 +48,22 @@ final class SetupState extends FBState {
 			if (fixedPath.endsWith('assets'))
 				fixedPath = Path.normalize(fixedPath.replace('assets', ''));
 
+			#if (target.threaded)
+			if (!_resourceTransferBusy) {
+				_resourceTransferBusy = true;
+
+				_worker.add(() -> {
+					_finishedResourceTransfer = SetupHelper.copyAssets(fixedPath);
+				});
+			}
+			#else
 			final success:Bool = SetupHelper.copyAssets(fixedPath);
 
 			if (success) {
 				Save.set("resourceVersion", Main.resourceVersion);
 				FlxG.resetGame();
 			}
+			#end
 		});
 
 		_fileExplorerButt = new FlxSpriteButton(0, 0, null, () -> {
@@ -82,6 +104,15 @@ final class SetupState extends FBState {
 		} else {
 			_fileExplorerButt.animation.play("idle");
 		}
+
+		#if (target.threaded)
+		if (_finishedResourceTransfer) {
+			_worker.running = false;
+
+			Save.set("resourceVersion", Main.resourceVersion);
+			FlxG.resetGame();
+		}
+		#end
 	}
 }
 
@@ -110,10 +141,10 @@ final class SetupHelper {
 				FileSystem.createDirectory(Path.directory(dest));
 
 				if (FileSystem.exists(source) && !FileSystem.isDirectory(source)) {
-					trace('[FILE] "$source"->"$dest"');
+					engine.util.Log.info('[FILE] "$source"->"$dest"');
 					File.saveBytes(dest, File.getBytes(source)); // File.copy() doesn't work for some reason.
 				} else if (FileSystem.isDirectory(source)) {
-					trace('Copying assets from "${source}".');
+					engine.util.Log.info('Copying assets from "${source}".');
 
 					for (file in FileSystem.readDirectory(source)) {
 						final subFileSource:String = Path.normalize('$source/${Path.withoutDirectory(file)}'.trim());
@@ -122,23 +153,23 @@ final class SetupHelper {
 						FileSystem.createDirectory(Path.directory(subFileDest));
 
 						if (FileSystem.exists(subFileSource) && !FileSystem.isDirectory(subFileSource)) {
-							trace('[DIR] "$subFileSource"->"$subFileDest"');
+							engine.util.Log.info('[DIR] "$subFileSource"->"$subFileDest"');
 							File.saveBytes(subFileDest, File.getBytes(subFileSource));
 						} else if (FileSystem.isDirectory(subFileSource)) {
-							trace("Sub-directories cannot be copied!");
+							engine.util.Log.info("Sub-directories cannot be copied!");
 						} else {
-							trace("Failed to copy asset within a directory.");
+							engine.util.Log.info("Failed to copy asset within a directory.");
 							return false;
 						}
 					}
 				} else {
-					trace('Source asset "$source" does not exist!');
+					engine.util.Log.info('Source asset "$source" does not exist!');
 					return false;
 				}
 			}
 
 		} catch(e:Dynamic) {
-			trace('Failed to copy over assets! ($e)');
+			engine.util.Log.error('Failed to copy over assets! ($e)');
 			return false;
 		}
 

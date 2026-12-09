@@ -17,8 +17,6 @@ import flixel.tweens.FlxTween;
 import flixel.tweens.misc.VarTween;
 import flixel.util.FlxColor;
 
-// import states.editors.ChartEditorState;
-
 final class PlayState extends MusicalState {
 	private var _inst:FlxSound;
 	private var _mainVocals:FlxSound;
